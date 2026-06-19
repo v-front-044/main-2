@@ -144,9 +144,69 @@
 
           <input type="hidden" name="sub_id" value="{subid}">
 
-          <input type="text" placeholder="Όνομα" name="name" required="" autocomplete="name" style="padding: 10px 30px">
-          <input name="phone" type="tel" placeholder="Αριθμός τηλεφώνου" required="" autocomplete="tel"
-            style="padding: 10px 30px; margin-top: 20px">
+          <input id="name-input" type="text" placeholder="Όνομα" name="name" required="" autocomplete="name" style="font-size: 16px; font-weight: 700; color: #000; padding: 10px 30px">
+          <label id="phone-error" class="errorValidate" for="phone" style="display: none"></label>
+          <input id="phone-input" type="tel" placeholder="+30 ___ ___ ____" name="phone" required="" autocomplete="off" style="font-size: 16px; font-weight: 700; color: #000; padding: 10px 30px; margin-top: 20px">
+          
+          <script>
+            const phoneInput = document.getElementById('phone-input');
+            const phoneError = document.getElementById('phone-error');
+
+            function formatPolishPhone(value) {
+              let digits = value.replace(/\D/g, '');
+
+              if (digits.startsWith('30')) {
+                digits = digits.slice(2);
+              }
+
+              digits = digits.slice(0, 10);
+
+              let formatted = '+30';
+
+              if (digits.length > 0) {
+                formatted += ' ' + digits.slice(0, 3);
+              }
+
+              if (digits.length > 3) {
+                formatted += ' ' + digits.slice(3, 6);
+              }
+
+              if (digits.length > 6) {
+                formatted += ' ' + digits.slice(6, 10);
+              }
+
+              return formatted;
+            }
+
+            function validatePolishPhone(value) {
+              const cleanValue = value.replace(/\s/g, '');
+              const polishPhoneRegex = /^\+30\d{10}$/;
+
+              return polishPhoneRegex.test(cleanValue);
+            }
+
+            phoneInput.addEventListener('input', function () {
+              this.value = formatPolishPhone(this.value);
+
+              if (validatePolishPhone(this.value)) {
+                phoneError.style.display = 'none';
+                phoneError.textContent = '';
+                this.classList.remove('error');
+              }
+            });
+
+            phoneInput.addEventListener('blur', function () {
+              if (!validatePolishPhone(this.value)) {
+                phoneError.textContent = 'Wprowadź poprawny numer telefonu';
+                phoneError.style.display = 'block';
+                this.classList.add('error');
+              } else {
+                phoneError.style.display = 'none';
+                this.classList.remove('error');
+              }
+            });
+          </script>
+
           <button class="formFb__btn orderGet offer_link" type="submit">
             ΟΛΟΚΛΗΡΩΣΤΕ ΤΗΝ ΠΑΡΑΓΓΕΛΙΑ ΜΟΥ
           </button>
