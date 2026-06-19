@@ -12,6 +12,29 @@ $(document).ready(function() {
         }
     }, { threshold: 0.5 })
     observer.observe(document.getElementById('video-wrap'))
+
+    var pageOpenedAt = Date.now()
+    var OFFER_DELAY = 60000
+    var OFFER_SHOW  = 5000
+    var OFFER_CYCLE = 60000
+
+    setInterval(function() {
+        if (offerDismissed) return
+        var elapsed = Date.now() - pageOpenedAt
+        if (elapsed < OFFER_DELAY) return
+        var sinceFirst = elapsed - OFFER_DELAY
+        var posInCycle = sinceFirst % (OFFER_SHOW + OFFER_CYCLE)
+        if (posInCycle < OFFER_SHOW) {
+            if (videoInView && $('#offer-btn').css('display') === 'none') {
+                $('#offer-btn').css('display', 'flex').hide().fadeIn('fast')
+            }
+        } else {
+            if ($('#offer-btn').css('display') !== 'none') {
+                $('#offer-btn').fadeOut('fast')
+            }
+        }
+    }, 500)
+
     let start = 1818;
     let duration = 5;
     let ShowFlag = false
@@ -28,20 +51,6 @@ $(document).ready(function() {
     })
     $('#video').on('timeupdate', function() {
         var t = $(this).prop('currentTime')
-        var sec = Math.floor(t)
-        var secInMinute = sec % 60
-
-        if (!offerDismissed && videoInView) {
-            if (secInMinute >= 0 && secInMinute < 5) {
-                if ($('#offer-btn').css('display') === 'none') {
-                    $('#offer-btn').css('display', 'flex').hide().fadeIn('fast')
-                }
-            } else {
-                if ($('#offer-btn').css('display') !== 'none') {
-                    $('#offer-btn').fadeOut('fast')
-                }
-            }
-        }
 
         if(!ShowFlag && t >= ShowForm){
             $('#order').css('display', 'block').hide().fadeIn()
